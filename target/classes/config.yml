@@ -1,0 +1,16 @@
+minions:
+  cobblestone:
+    display-name: "§eCobblestone Minion"
+    type: COBBLESTONE
+    skin: Technoblade
+    tool: IRON_PICKAXE
+    storage-size: 27
+    drop: COBBLESTONE
+
+  iron:
+    display-name: "§fIron Minion"
+    type: IRON_ORE
+    skin: Dream
+    tool: STONE_PICKAXE
+    storage-size: 18
+    drop: IRON_INGOT

@@ -1,0 +1,14 @@
+name: Minions
+version: 1.0
+main: me.farhan.minions.MinionsPlugin
+api-version: 1.17
+commands:
+  minion:
+    description: Gives you a minion
+    usage: /minion <minion_name>
+    default: op
+  upgrade:
+    description: Gives you a minion upgrade
+    usage: /upgrade <upgrade_name>
+    default: op
+    permission: minions.upgrade
