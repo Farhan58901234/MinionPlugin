@@ -2,6 +2,7 @@ package me.farhan.minions.listeners;
 
 import me.farhan.minions.MinionsPlugin;
 import me.farhan.minions.core.MinionManager;
+import me.farhan.minions.core.MinionUpgrades;
 import me.farhan.minions.tasks.MinionTask;
 import me.farhan.minions.types.MinionRegistry;
 import me.farhan.minions.types.MinionType;
@@ -97,24 +98,13 @@ public class MinionPlaceListener implements Listener {
         Inventory storage = Bukkit.createInventory(null, 54, "§8Minion Storage");
 
         // Filler slots
-int[] fillerSlots = {
-    0, 1, 2, 3, 4, 5, 6, 7, 8,
-    9, 10, 11, 12, 13, 14, 15, 16, 17,
-    18, 19, 20, 26, 27, 28, 29,
-    35, 36, 38, 44, 45, 47,
-    48, 50, 51, 52
-};
-
-ItemStack upgradeSlot = new ItemStack(Material.YELLOW_STAINED_GLASS_PANE);
-ItemMeta upgradeMeta = upgradeSlot.getItemMeta();
-upgradeMeta.setDisplayName("§aUpgrade Slot");
-upgradeMeta.setLore(Collections.singletonList("§7You can improve your minion by adding a minion upgrade item here. §e(Coming soon)"));
-upgradeSlot.setItemMeta(upgradeMeta);
-
-// Place at slots 37 and 46
-storage.setItem(37, upgradeSlot);
-storage.setItem(46, upgradeSlot);
-
+        int[] fillerSlots = {
+                0, 1, 2, 3, 4, 5, 6, 7, 8,
+                9, 10, 11, 12, 13, 14, 15, 16, 17,
+                18, 19, 20, 26, 27, 28, 29,
+                35, 36, 38, 44, 45, 47,
+                48, 50, 51, 52
+        };
 
         ItemStack filler = new ItemStack(Material.GRAY_STAINED_GLASS_PANE);
         ItemMeta fillerMeta = filler.getItemMeta();
@@ -124,6 +114,8 @@ storage.setItem(46, upgradeSlot);
         for (int slot : fillerSlots) {
             storage.setItem(slot, filler);
         }
+
+        MinionUpgrades.populateUpgradeSlots(storage);
 
         // Collect All button
         ItemStack collect = new ItemStack(Material.HOPPER);
@@ -142,7 +134,7 @@ storage.setItem(46, upgradeSlot);
         storage.setItem(53, pickup);
 
         MinionManager.registerMinion(minion, storage);
-        new MinionTask(minion, type).runTaskTimer(MinionsPlugin.getInstance(), 0L, 40L);
+        new MinionTask(minion, type).runTaskTimer(MinionsPlugin.getInstance(), 0L, 1L);
 
         return minion;
     }

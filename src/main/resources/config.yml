@@ -6,6 +6,7 @@ minions:
     tool: IRON_PICKAXE
     storage-size: 27
     drop: COBBLESTONE
+    action-interval: 40
 
   iron:
     display-name: "§fIron Minion"
@@ -14,3 +15,4 @@ minions:
     tool: STONE_PICKAXE
     storage-size: 18
     drop: IRON_INGOT
+    action-interval: 60

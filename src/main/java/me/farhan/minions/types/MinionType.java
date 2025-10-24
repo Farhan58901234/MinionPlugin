@@ -10,8 +10,9 @@ public class MinionType {
     private final Material tool;
     private final int storageSize;
     private final Material drop;
+    private final int actionIntervalTicks;
 
-    public MinionType(String id, String displayName, Material blockType, String skin, Material tool, int storageSize, Material drop) {
+    public MinionType(String id, String displayName, Material blockType, String skin, Material tool, int storageSize, Material drop, int actionIntervalTicks) {
         this.id = id;
         this.displayName = displayName;
         this.blockType = blockType;
@@ -19,6 +20,7 @@ public class MinionType {
         this.tool = tool;
         this.storageSize = storageSize;
         this.drop = drop;
+        this.actionIntervalTicks = actionIntervalTicks;
     }
 
     public String getId() { return id; }
@@ -28,4 +30,5 @@ public class MinionType {
     public Material getTool() { return tool; }
     public int getStorageSize() { return storageSize; }
     public Material getDrop() { return drop; }
+    public int getActionIntervalTicks() { return actionIntervalTicks; }
 }
