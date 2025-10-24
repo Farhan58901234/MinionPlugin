@@ -38,6 +38,7 @@ public class MinionRegistry {
             String skin = minionSec.getString("skin", "Steve");
             Material tool = Material.matchMaterial(minionSec.getString("tool", "WOODEN_PICKAXE"));
             int storageSize = minionSec.getInt("storage-size", 27);
+            int actionInterval = Math.max(1, minionSec.getInt("action-interval", 40));
 
             if (blockType == null || tool == null || name == null) {
                 Bukkit.getLogger().warning("Invalid minion definition: " + id);
@@ -52,7 +53,7 @@ if (drop == null) {
     continue;
 }
 
-MinionType type = new MinionType(id, name, blockType, skin, tool, storageSize, drop);
+            MinionType type = new MinionType(id, name, blockType, skin, tool, storageSize, drop, actionInterval);
             registeredMinions.put(id.toLowerCase(), type);
 
             Bukkit.getLogger().info("[Minions] Loaded minion: " + id);

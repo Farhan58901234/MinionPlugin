@@ -3,6 +3,7 @@ package me.farhan.minions.listeners;
 import me.farhan.minions.MinionsPlugin;
 import me.farhan.minions.core.MinionManager;
 import me.farhan.minions.core.MinionUpgrades;
+import me.farhan.minions.core.MinionUpgrades.UpgradeType;
 import org.bukkit.*;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Player;
@@ -13,8 +14,6 @@ import org.bukkit.inventory.*;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
-
-import java.util.Arrays;
 
 public class MinionGUIClickListener implements Listener {
 
@@ -37,33 +36,28 @@ public class MinionGUIClickListener implements Listener {
             ItemStack clicked = topInventory.getItem(rawSlot);
             ItemStack cursor = event.getCursor();
 
-            boolean clickedIsUpgrade = MinionUpgrades.isDiamondSpreading(clicked) || MinionUpgrades.isCompactor(clicked);
-            boolean cursorIsUpgrade = MinionUpgrades.isDiamondSpreading(cursor) || MinionUpgrades.isCompactor(cursor);
+            UpgradeType clickedUpgrade = MinionUpgrades.fromItem(clicked);
+            UpgradeType cursorUpgrade = MinionUpgrades.fromItem(cursor);
 
-            // ✅ Remove upgrade
-            if (clickedIsUpgrade && (cursor == null || cursor.getType() == Material.AIR)) {
-                topInventory.setItem(rawSlot, getUpgradeFiller());
-                event.setCursor(clicked);
-
-                String removed = MinionUpgrades.isDiamondSpreading(clicked) ? "Diamond Spreading" : "Compactor";
-                player.sendMessage("§e" + removed + " upgrade removed.");
+            if (clickedUpgrade != null && (cursor == null || cursor.getType() == Material.AIR)) {
+                topInventory.setItem(rawSlot, MinionUpgrades.getUpgradeFiller());
+                event.setCursor(MinionUpgrades.createUpgradeItem(clickedUpgrade));
+                player.sendMessage("§eRemoved upgrade: " + clickedUpgrade.getDisplayName());
                 return;
             }
 
-            // ✅ Apply upgrade
-            if (cursorIsUpgrade && (clicked == null || clicked.getType() == Material.YELLOW_STAINED_GLASS_PANE)) {
-                if (MinionUpgrades.isDiamondSpreading(cursor)) {
-                    topInventory.setItem(rawSlot, MinionUpgrades.createDiamondSpreading());
-                    player.sendMessage("§aDiamond Spreading upgrade applied!");
-                } else {
-                    topInventory.setItem(rawSlot, MinionUpgrades.createCompactor());
-                    player.sendMessage("§aCompactor upgrade applied!");
-                }
-
-                event.setCursor(null);
+            if (cursorUpgrade != null && (clicked == null || clicked.getType() == Material.AIR || MinionUpgrades.isUpgradeSlotFiller(clicked))) {
+                topInventory.setItem(rawSlot, MinionUpgrades.createUpgradeItem(cursorUpgrade));
+                reduceCursor(event, cursor);
+                player.sendMessage("§aApplied upgrade: " + cursorUpgrade.getDisplayName());
                 return;
             }
 
+            if (MinionUpgrades.isUpgradeSlotFiller(clicked)) {
+                return;
+            }
+
+            player.sendMessage("§cYou can only place minion upgrades in this slot.");
             return;
         }
 
@@ -77,8 +71,8 @@ public class MinionGUIClickListener implements Listener {
                         item.getType() != Material.AIR &&
                         item.getType() != Material.GRAY_STAINED_GLASS_PANE &&
                         item.getType() != Material.YELLOW_STAINED_GLASS_PANE &&
-                        !MinionUpgrades.isDiamondSpreading(item) &&
-                        !MinionUpgrades.isCompactor(item)) {
+                        !MinionUpgrades.isUpgrade(item) &&
+                        !MinionUpgrades.isUpgradeSlotFiller(item)) {
 
                     player.getInventory().addItem(item);
                     topInventory.setItem(i, null);
@@ -123,16 +117,16 @@ public class MinionGUIClickListener implements Listener {
         }
     }
 
-    private ItemStack getUpgradeFiller() {
-        ItemStack yellow = new ItemStack(Material.YELLOW_STAINED_GLASS_PANE);
-        ItemMeta yellowMeta = yellow.getItemMeta();
-        yellowMeta.setDisplayName("§aUpgrade Slot");
-        yellowMeta.setLore(Arrays.asList(
-                "§7You can improve your minion",
-                "§7by adding a minion upgrade item here.",
-                "§e(Coming soon)"
-        ));
-        yellow.setItemMeta(yellowMeta);
-        return yellow;
+    private void reduceCursor(InventoryClickEvent event, ItemStack cursor) {
+        if (cursor == null) {
+            return;
+        }
+        ItemStack clone = cursor.clone();
+        clone.setAmount(clone.getAmount() - 1);
+        if (clone.getAmount() <= 0) {
+            event.setCursor(null);
+        } else {
+            event.setCursor(clone);
+        }
     }
 }

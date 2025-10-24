@@ -2,6 +2,7 @@ package me.farhan.minions.core;
 
 import me.farhan.minions.MinionsPlugin;
 import me.farhan.minions.tasks.MinionTask;
+import me.farhan.minions.core.MinionUpgrades;
 import me.farhan.minions.types.MinionRegistry;
 import me.farhan.minions.types.MinionType;
 import org.bukkit.*;
@@ -11,6 +12,8 @@ import org.bukkit.entity.ArmorStand;
 import org.bukkit.inventory.*;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.entity.Entity;
+import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.NamespacedKey;
 
 import java.util.*;
 
@@ -33,6 +36,15 @@ public class MinionManager {
 public static void unregisterMinion(ArmorStand minion) {
     if (minion == null) return;
     storageMap.remove(minion.getUniqueId());
+    MinionsPlugin plugin = MinionsPlugin.getInstance();
+    if (plugin != null) {
+        plugin.notifiedMinions.remove(minion);
+        NamespacedKey hologramKey = new NamespacedKey(plugin, "minion_holo_owner");
+        minion.getWorld().getEntitiesByClass(ArmorStand.class).stream()
+                .filter(stand -> stand.getPersistentDataContainer().has(hologramKey, PersistentDataType.STRING))
+                .filter(stand -> minion.getUniqueId().toString().equals(stand.getPersistentDataContainer().get(hologramKey, PersistentDataType.STRING)))
+                .forEach(ArmorStand::remove);
+    }
 }
 
     public static void saveMinionsToFile() {
@@ -112,6 +124,8 @@ public static void loadMinionsFromFile() {
             storage.setContents(itemStacks.toArray(new ItemStack[0]));
         }
 
+        MinionUpgrades.populateUpgradeSlots(storage);
+
         // Add Collect All button
         ItemStack collect = new ItemStack(Material.HOPPER);
         ItemMeta collectMeta = collect.getItemMeta();
@@ -129,20 +143,26 @@ public static void loadMinionsFromFile() {
 
 
         registerMinion(minion, storage);
-        new MinionTask(minion, type).runTaskTimer(MinionsPlugin.getInstance(), 0L, 40L);
+        new MinionTask(minion, type).runTaskTimer(MinionsPlugin.getInstance(), 0L, 1L);
     }
 }
 
 public static void cleanupOldMinions() {
+    NamespacedKey hologramKey = new NamespacedKey(MinionsPlugin.getInstance(), "minion_holo_owner");
     for (World world : Bukkit.getWorlds()) {
         for (ArmorStand stand : world.getEntitiesByClass(ArmorStand.class)) {
             String name = stand.getCustomName();
+            if (stand.getPersistentDataContainer().has(hologramKey, PersistentDataType.STRING)) {
+                stand.remove();
+                continue;
+            }
             if (name != null && ChatColor.stripColor(name).toLowerCase().endsWith("minion")) {
                 stand.remove();
             }
         }
     }
     storageMap.clear();
+    MinionsPlugin.getInstance().notifiedMinions.clear();
 }
 
     private static ArmorStand findExistingMinionAt(Location loc, MinionType type) {
